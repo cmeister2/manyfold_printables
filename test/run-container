@@ -6,7 +6,13 @@ source_root=$(CDPATH= cd -- "$1" && pwd)
 # Use the development image by default; CI can also test the oldest supported host.
 manyfold_image=${MANYFOLD_TEST_IMAGE:-$(sed -n '1s/^FROM //p' "$plugin_root/Dockerfile")}
 
+# Manyfold checks public DNS addresses before syncing links or images. Give
+# only the fixture hosts a public address without enabling network access.
 docker run --rm --pull=missing --network none \
+  --add-host printables.com:93.184.216.34 \
+  --add-host www.printables.com:93.184.216.34 \
+  --add-host media.printables.com:93.184.216.34 \
+  --add-host example.invalid:93.184.216.34 \
   --entrypoint /plugins/manyfold_printables/test/run \
   --mount "type=bind,source=$source_root,target=/plugins/manyfold_printables,readonly" \
   --mount "type=bind,source=$plugin_root/test,target=/plugins/manyfold_printables/test,readonly" \
